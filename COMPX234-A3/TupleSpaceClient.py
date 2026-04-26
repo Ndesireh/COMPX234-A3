@@ -63,9 +63,9 @@ def main():
                     print(f"{line}: ERR Key too long")
                     continue
                 # Message format: "NNN R key"
-                # Size = 3 (NNN) + 1 (space) + 1 (R) + 1 (space) + len(key)
+                # The total message includes the 3-digit size header and a space
                 msg_body = f"R {key}"
-                msg_size = len(msg_body) + 4  # 3 digits + 1 space before body
+                msg_size = 4 + len(msg_body)  # 3 digits + 1 space + body
                 if msg_size > 999:
                     print(f"{line}: ERR Message too long")
                     continue
@@ -82,7 +82,7 @@ def main():
                     continue
                 # Message format: "NNN G key"
                 msg_body = f"G {key}"
-                msg_size = len(msg_body) + 4
+                msg_size = 4 + len(msg_body)  # 3 digits + 1 space + body
                 if msg_size > 999:
                     print(f"{line}: ERR Message too long")
                     continue
@@ -113,7 +113,7 @@ def main():
                 
                 # Message format: "NNN P key value"
                 msg_body = f"P {key} {value}"
-                msg_size = len(msg_body) + 4
+                msg_size = 4 + len(msg_body)  # 3 digits + 1 space + body
                 if msg_size > 999:
                     print(f"{line}: ERR Message too long")
                     continue

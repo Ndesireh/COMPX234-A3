@@ -3,8 +3,6 @@ import sys
 import threading
 import time
 
-# using a lock -- see https://realpython.com/python-thread-lock/
-# sockets -- see https://realpython.com/python-sockets/#python-socket-api-overview
 
 # Shared data structures
 tuple_space = {}
@@ -120,13 +118,16 @@ def handle_request(message):
         return "ERR Invalid message"
 
     # split(" ", 2) keeps values with spaces intact in parts[2]
-    parts = message.split(" ", 2)
-    if len(parts) < 2:
+    # Message format is "NNN X key value" but we've already stripped the NNN prefix
+    # So message_buffer is " X key value" (with leading space)
+    parts = message.split(" ", 3)  # Split into max 4 parts
+    if len(parts) < 3:
         increment_stat("error_count")
         return "ERR Invalid message"
 
-    op = parts[0]
-    key = parts[1]
+    # parts[0] is empty (before first space), parts[1] is operation, parts[2] is key
+    op = parts[1]
+    key = parts[2]
     if len(key) > 999:
         increment_stat("error_count")
         return "ERR Key too long"
@@ -156,10 +157,10 @@ def handle_request(message):
                 return f"ERR {key} does not exist"
 
         elif op == "P":
-            if len(parts) < 3:
+            if len(parts) < 4:
                 increment_stat("error_count")
                 return "ERR Invalid PUT"
-            value = parts[2]
+            value = parts[3]  # parts[3] contains the value (may have spaces)
             # TASK 5: PUT — add (key, value) only if key does not already exist.
             # Validate: len(value) <= 999 and len(key + " " + value) <= 970.
             # Return "OK (<key>, <value>) added" or "ERR <key> already exists".
